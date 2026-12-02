@@ -1,7 +1,7 @@
 # Paper Trading Performance & Strategy Audit
 
 **Analysis start:** 2026-07-25
-**Generated:** 2026-12-01T08:37:34.451131+00:00
+**Generated:** 2026-12-02T15:13:14.184610+00:00
 **Daily P&L date basis:** trade close date in Asia/Kolkata (IST)
 
 ## Overall Performance
