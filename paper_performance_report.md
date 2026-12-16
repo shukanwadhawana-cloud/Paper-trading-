@@ -1,12 +1,12 @@
 # Paper Trading Performance & Strategy Audit
 
 **Analysis start:** 2026-07-25
-**Generated:** 2026-12-15T14:16:11.046859+00:00
+**Generated:** 2026-12-16T08:44:43.401005+00:00
 **Daily P&L date basis:** trade close date in Asia/Kolkata (IST)
 
 ## Overall Performance
 - Executed trades: **1062**
-- Skipped signals: **401**
+- Skipped signals: **402**
 - Wins / losses / breakeven: **624 / 438 / 0**
 - Win rate: **58.76%**
 - Total realized R: **+120.20R**
@@ -162,6 +162,7 @@
 | 2026-12-13 | 1 | 0 | 1 | -1.00R | -17.85589 | 0 | +120.60R |
 | 2026-12-14 | 1 | 0 | 1 | -1.00R | -22.91038 | 0 | +119.60R |
 | 2026-12-15 | 1 | 1 | 0 | +0.60R | +9.03104 | 1 | +120.20R |
+| 2026-12-16 | 0 | 0 | 0 | +0.00R | +0.00000 | 1 | +120.20R |
 
 ## Strategy Audit Signals
 
