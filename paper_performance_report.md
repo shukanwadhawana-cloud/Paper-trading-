@@ -1,17 +1,17 @@
 # Paper Trading Performance & Strategy Audit
 
 **Analysis start:** 2026-07-25
-**Generated:** 2026-12-18T22:15:36.917498+00:00
+**Generated:** 2026-12-19T21:33:26.206359+00:00
 **Daily P&L date basis:** trade close date in Asia/Kolkata (IST)
 
 ## Overall Performance
-- Executed trades: **1067**
+- Executed trades: **1071**
 - Skipped signals: **402**
-- Wins / losses / breakeven: **627 / 440 / 0**
-- Win rate: **58.76%**
-- Total realized R: **+120.60R**
-- Raw price delta total (per 1 unit; NOT account P&L): **+10186.98273**
-- R profit factor: **1.27**
+- Wins / losses / breakeven: **630 / 441 / 0**
+- Win rate: **58.82%**
+- Total realized R: **+121.40R**
+- Raw price delta total (per 1 unit; NOT account P&L): **+10217.28786**
+- R profit factor: **1.28**
 - Raw-price-delta profit factor (not monetary): **1.26**
 - Average R/trade: **+0.113R**
 - Maximum trade-sequence drawdown: **-32.80R**
@@ -28,7 +28,7 @@
 | AVAX/USDT | 124 | 73 | 51 | 58.87% | +6.40R | +1.27813 | +0.052R |
 | BNB/USDT | 128 | 68 | 60 | 53.12% | -6.20R | -32.42124 | -0.048R |
 | BTC/USDT | 158 | 99 | 59 | 62.66% | +18.80R | +9074.55361 | +0.119R |
-| ETH/USDT | 181 | 113 | 68 | 62.43% | +29.60R | +686.86526 | +0.164R |
+| ETH/USDT | 185 | 116 | 69 | 62.70% | +30.40R | +717.17039 | +0.164R |
 | LINK/USDT | 126 | 66 | 60 | 52.38% | -5.60R | -0.65076 | -0.044R |
 | SOL/USDT | 139 | 92 | 47 | 66.19% | +30.80R | +23.20827 | +0.222R |
 | XAUT/USDT | 59 | 19 | 40 | 32.20% | +21.60R | +433.77005 | +0.366R |
@@ -37,24 +37,24 @@
 ## BUY vs SELL
 | Direction | Trades | Wins | Losses | Win Rate | Net R | Raw price delta (1 unit) | Avg R |
 |---|---|---|---|---|---|---|---|
-| BUY | 458 | 273 | 185 | 59.61% | +79.60R | +5876.31031 | +0.174R |
+| BUY | 462 | 276 | 186 | 59.74% | +80.40R | +5906.61544 | +0.174R |
 | SELL | 609 | 354 | 255 | 58.13% | +41.00R | +4310.67242 | +0.067R |
 
 ## Performance by Exit Reason
 | Exit | Trades | Wins | Losses | Net R | Raw price delta (1 unit) | Avg R |
 |---|---|---|---|---|---|---|
-| SL | 440 | 0 | 440 | -440.00R | -38725.07725 | -1.000R |
+| SL | 441 | 0 | 441 | -441.00R | -38747.52816 | -1.000R |
 | TAKE_PROFIT | 17 | 17 | 0 | +68.00R | +4473.26495 | +4.000R |
-| TRAILING_STOP | 610 | 610 | 0 | +492.60R | +44438.79503 | +0.808R |
+| TRAILING_STOP | 613 | 613 | 0 | +494.40R | +44491.55107 | +0.807R |
 
 ## Trailing-System Distribution
 | Trailing Level | Trades | % Executed | Total R | Raw price delta total (1 unit) |
 |---|---|---|---|---|
-| +0.60R | 468 | 43.86% | +280.80R | +28472.58550 |
-| +1.20R | 104 | 9.75% | +124.80R | +12307.38908 |
-| +1.80R | 21 | 1.97% | +37.80R | +1552.57098 |
+| +0.60R | 471 | 43.98% | +282.60R | +28525.34154 |
+| +1.20R | 104 | 9.71% | +124.80R | +12307.38908 |
+| +1.80R | 21 | 1.96% | +37.80R | +1552.57098 |
 | +2.40R | 5 | 0.47% | +12.00R | +1390.24808 |
-| +3.00R | 10 | 0.94% | +30.00R | +550.20483 |
+| +3.00R | 10 | 0.93% | +30.00R | +550.20483 |
 | +3.60R | 2 | 0.19% | +7.20R | +165.79656 |
 
 ## Daily Performance (IST Close Date)
@@ -164,12 +164,13 @@
 | 2026-12-15 | 1 | 1 | 0 | +0.60R | +9.03104 | 1 | +120.20R |
 | 2026-12-16 | 2 | 2 | 0 | +1.80R | +46.44538 | 1 | +122.00R |
 | 2026-12-18 | 3 | 1 | 2 | -1.40R | -36.90527 | 0 | +120.60R |
+| 2026-12-19 | 4 | 3 | 1 | +0.80R | +30.30513 | 0 | +121.40R |
 
 ## Strategy Audit Signals
 
 - Strongest asset by R: **SOL/USDT (+30.80R)**
 - Weakest asset by R: **BNB/USDT (-6.20R)**
-- Strongest direction by R: **BUY (+79.60R)**
+- Strongest direction by R: **BUY (+80.40R)**
 - Weakest direction by R: **SELL (+41.00R)**
 - No asset or direction is automatically disabled by this report.
 - No trailing level is automatically changed by this report.
