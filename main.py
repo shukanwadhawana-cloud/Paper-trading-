@@ -68,13 +68,15 @@ bingx = ccxt.bingx({
 })
 
 
-def fetch_live_quote(symbol, max_age_seconds=30):
-    """Return a timestamp-verified last price from the same BingX swap feed."""
+def fetch_live_quote(symbol, direction, max_age_seconds=30):
+    """Return a fresh executable-side quote from the same BingX swap feed."""
     ticker = bingx.fetch_ticker(symbol)
-    price = ticker.get("last") or ticker.get("close")
+    # BUY orders cross the ask; SELL orders cross the bid. Do not silently
+    # substitute the last-traded price when the executable side is unavailable.
+    price = ticker.get("ask") if direction == "BUY" else ticker.get("bid")
     timestamp_ms = ticker.get("timestamp")
     if price is None or timestamp_ms is None:
-        raise ValueError("BingX ticker did not provide both a last price and exchange timestamp")
+        raise ValueError("BingX ticker did not provide the required bid/ask and exchange timestamp")
     quote_time = pd.Timestamp(timestamp_ms, unit="ms", tz="UTC").to_pydatetime()
     now = pd.Timestamp.now(tz="UTC").to_pydatetime()
     age = (now - quote_time).total_seconds()
@@ -443,7 +445,7 @@ def process_symbol(label, cfg, state):
     # Validate the live exchange quote before recording or alerting an entry.
     # Candle-close prices are strategy references, not executable fill prices.
     try:
-        live_price, quote_time = fetch_live_quote(ticker)
+        live_price, quote_time = fetch_live_quote(ticker, latest['type'])
         executable, rejection_reason = prepare_executable_entry(
             latest, live_price, quote_time, rr_ratio=RR_RATIO
         )
