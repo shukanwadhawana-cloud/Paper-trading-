@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 import ccxt
 import requests
+from entry_validation import prepare_executable_entry
 
 from paper_trading import record_trade
 from trade_manager import is_executable
@@ -65,6 +66,23 @@ bingx = ccxt.bingx({
         "defaultType": "swap"
     }
 })
+
+
+def fetch_live_quote(symbol, direction, max_age_seconds=30):
+    """Return a fresh executable-side quote from the same BingX swap feed."""
+    ticker = bingx.fetch_ticker(symbol)
+    # BUY orders cross the ask; SELL orders cross the bid. Do not silently
+    # substitute the last-traded price when the executable side is unavailable.
+    price = ticker.get("ask") if direction == "BUY" else ticker.get("bid")
+    timestamp_ms = ticker.get("timestamp")
+    if price is None or timestamp_ms is None:
+        raise ValueError("BingX ticker did not provide the required bid/ask and exchange timestamp")
+    quote_time = pd.Timestamp(timestamp_ms, unit="ms", tz="UTC").to_pydatetime()
+    now = pd.Timestamp.now(tz="UTC").to_pydatetime()
+    age = (now - quote_time).total_seconds()
+    if age < -5 or age > max_age_seconds:
+        raise ValueError(f"BingX ticker is stale or future-dated (age={age:.1f}s)")
+    return float(price), quote_time
 
 
 def fetch_exchange_data(symbol, timeframe="15m", limit=500):
@@ -424,6 +442,33 @@ def process_symbol(label, cfg, state):
         print(f"{label}: signal already sent, skipping.")
         return
 
+    # Validate the live exchange quote before recording or alerting an entry.
+    # Candle-close prices are strategy references, not executable fill prices.
+    try:
+        live_price, quote_time = fetch_live_quote(ticker, latest['type'])
+        executable, rejection_reason = prepare_executable_entry(
+            latest, live_price, quote_time, rr_ratio=RR_RATIO
+        )
+    except Exception as exc:
+        print(f"{label}: live entry quote unavailable; refusing to open paper trade: {exc}")
+        return
+
+    if executable is None:
+        rejected_msg = (
+            f"⚠️ SIGNAL EXPIRED — TRADE NOT OPENED — {label}\n"
+            f"Direction: {latest['type']}\n"
+            f"Signal candle: {latest['time']} UTC\n"
+            f"Signal close: {latest['entry']:.5f}\n"
+            f"Observed market price: {live_price:.5f}\n"
+            f"Reason: {rejection_reason}"
+        )
+        if send_telegram(rejected_msg):
+            state[ticker] = sig_key
+        print(rejected_msg)
+        return
+
+    latest = executable
+
     # Phase 1: record this as a virtual trade regardless of Telegram outcome below -
     # paper trade history must never depend on notification delivery succeeding.
     trade_id = record_trade(ticker, label, latest)
@@ -432,7 +477,9 @@ def process_symbol(label, cfg, state):
         f"📈 Paper Trade Opened — {label}\n"
         f"Trade ID: {trade_id}\n"
         f"Direction: {latest['type']}\n"
-        f"Entry: {latest['entry']:.5f}\n"
+        f"Entry (live quote): {latest['entry']:.5f}\n"
+        f"Signal candle close: {latest['signal_entry']:.5f}\n"
+        f"Quote observed (UTC): {latest['quote_time'].isoformat()}\n"
         f"SL: {latest['sl']:.5f}\n"
         f"TP: {latest['tp']:.5f}"
     ):
@@ -449,8 +496,12 @@ def process_symbol(label, cfg, state):
         f"Structure: {latest['structure']}\n"
         f"HTF Alignment: {htf_mark}\n"
         f"Session: {sess_mark}\n"
-        f"Time: {latest['time']}\n"
-        f"Entry: {latest['entry']:.2f}\n"
+        f"Signal candle open (UTC): {latest['time']}\n"
+        f"Entry (live {'ASK' if latest['type'] == 'BUY' else 'BID'}): {latest['entry']:.2f}\n"
+        f"Signal candle close: {latest['signal_entry']:.2f}\n"
+        f"Signal age: {latest['signal_age_seconds']:.0f}s\n"
+        f"Entry drift: {latest['entry_deviation_r']:.2f}R\n"
+        f"Quote observed (UTC): {latest['quote_time'].isoformat()}\n"
         f"SL: {latest['sl']:.2f}\n"
         f"TP: {latest['tp']:.2f}\n"
         f"RR: 1:{RR_RATIO:g}"
